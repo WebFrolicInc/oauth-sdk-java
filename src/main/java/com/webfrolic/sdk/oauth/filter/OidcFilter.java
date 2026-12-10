@@ -65,6 +65,7 @@ import jakarta.servlet.http.HttpServletResponse;
 @SuppressWarnings("deprecation")
 public class OidcFilter implements Filter {
 
+	private static final String X_TRACE_ID = "X-Trace-Id";
 	private static final Logger logger = LoggerFactory.getLogger(OidcFilter.class.getName());
 	public static final String CONTENT_TYPE = "Content-Type";
 	public static final String AUTHORIZATION = "Authorization";
@@ -127,7 +128,7 @@ public class OidcFilter implements Filter {
 			throw new IllegalArgumentException("Token URL is missing");
 		}
 	}
-	
+
 	public void setScope(String scope) {
 		this.scopes = scope;
 	}
@@ -220,6 +221,15 @@ public class OidcFilter implements Filter {
 			return;
 		}
 
+		String traceId = req.getHeader(X_TRACE_ID);
+		if (traceId == null) {
+			req.getAttribute(X_TRACE_ID);
+		}
+		if (traceId != null) {
+			req.setAttribute(X_TRACE_ID, traceId);
+			res.setHeader(X_TRACE_ID, traceId);
+		}
+
 		if (enableLogout && LOGOUT.equals(path)) {
 
 			IdpSession userRequest = sessionStore.getUserSession(req, res);
@@ -301,7 +311,7 @@ public class OidcFilter implements Filter {
 		builder.append("&scope=").append(URLEncoder.encode(scopes, Charset.defaultCharset()));
 		builder.append("&state=").append(state);
 		builder.append("&code_challenge=").append(codeChallenge);
-		builder.append("&code_challenge_method=").append("S256");
+		builder.append("&code_challenge_method=").append("S384");
 		builder.append("&nonce=").append("state");
 
 		res.sendRedirect(URI.create(builder.toString()).toString());
@@ -549,7 +559,9 @@ public class OidcFilter implements Filter {
 
 				// Accept RS256 and ES256 — the two most common IdP signing algorithms
 				JWSVerificationKeySelector<SecurityContext> keySelector = new JWSVerificationKeySelector<>(
-						new HashSet<>(Arrays.asList(JWSAlgorithm.RS256, JWSAlgorithm.ES256)), jwkSource);
+						new HashSet<>(Arrays.asList(JWSAlgorithm.RS256, JWSAlgorithm.ES256, JWSAlgorithm.RS384,
+								JWSAlgorithm.RS512, JWSAlgorithm.ML_DSA_65, JWSAlgorithm.ML_DSA_87)),
+						jwkSource);
 
 				DefaultJWTProcessor<SecurityContext> processor = new DefaultJWTProcessor<>();
 				processor.setJWSKeySelector(keySelector);
@@ -611,11 +623,11 @@ public class OidcFilter implements Filter {
 		 */
 		public static String generateCodeChallenge(String codeVerifier) {
 			try {
-				MessageDigest digest = MessageDigest.getInstance("SHA-256");
+				MessageDigest digest = MessageDigest.getInstance("SHA-384");
 				byte[] hash = digest.digest(codeVerifier.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
 				return Base64.getUrlEncoder().withoutPadding().encodeToString(hash);
 			} catch (java.security.NoSuchAlgorithmException e) {
-				throw new IllegalStateException("SHA-256 not available", e);
+				throw new IllegalStateException("SHA-384 not available", e);
 			}
 		}
 

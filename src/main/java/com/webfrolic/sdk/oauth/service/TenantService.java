@@ -16,7 +16,7 @@ public class TenantService {
 	public static String createTenant(Tenant tenant, String accessToken, boolean addMember) throws Exception {
 		String endPoint = "/api/idp/tenant";
 		if (addMember) {
-			
+
 			endPoint = endPoint + "?member=true&defaultRole=TENANT_ADMINISTRATOR";
 		}
 		Tenant createdTenant = ApiClient.post(Tenant.class, endPoint, tenant, accessToken);
@@ -48,6 +48,11 @@ public class TenantService {
 		}
 
 		return tenant;
+	}
+
+	public static void deleteTenant(String tenantId, String accessToken) throws Exception {
+		ApiClient.delete("/api/idp/tenant/" + tenantId, accessToken);
+
 	}
 
 }
