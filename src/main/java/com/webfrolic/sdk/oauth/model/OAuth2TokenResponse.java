@@ -1,10 +1,12 @@
 package com.webfrolic.sdk.oauth.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * Models the successful token endpoint response.
  */
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class OAuth2TokenResponse {
 
 	@JsonProperty("access_token")

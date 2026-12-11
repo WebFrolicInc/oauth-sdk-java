@@ -255,7 +255,7 @@ public class OidcFilter implements Filter {
 				res.sendRedirect(this.sessionStore.getAttribute(req, res, URL_TO_CONTINUE));
 				return;
 			} catch (Exception ex) {
-				logger.warn("Error with processing oidc request", ex.getMessage());
+				logger.warn("Error with processing oidc request", ex);
 				res.sendRedirect("/error?type=oidc&message=" + ex.getMessage());
 				return;
 			}

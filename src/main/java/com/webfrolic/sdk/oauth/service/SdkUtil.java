@@ -23,7 +23,7 @@ public class SdkUtil {
 	protected static String tenantAccessToken = null;
 
 	public static String getTenantAdminConsoleEndpoint() {
-		return idpServer+"/account/admin/home";
+		return idpServer+"/account/tenant/dashboard/home";
 	}
 	
 	public static void initWithResourceToken(String accessToken) {

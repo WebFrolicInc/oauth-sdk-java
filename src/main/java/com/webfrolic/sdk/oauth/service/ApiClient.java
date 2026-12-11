@@ -20,6 +20,7 @@ public class ApiClient {
 
 	public static final String CONTENT_TYPE = "Content-Type";
 	public static final String AUTHORIZATION = "Authorization";
+	public static final String BEARER_PRFX="Bearer ";
 	public static final String ACCEPT = "Accept";
 	public static final String APPLICATION_JSON_VALUE = "application/json";
 	private final static ObjectMapper mapper = new ObjectMapper();
@@ -32,7 +33,7 @@ public class ApiClient {
 		return HttpRequest.newBuilder().uri(URI.create(requestUri))
 				.header(CONTENT_TYPE, APPLICATION_JSON_VALUE)
 				.header(ACCEPT, APPLICATION_JSON_VALUE)
-				.header(AUTHORIZATION, accessToken).GET().build();
+				.header(AUTHORIZATION, BEARER_PRFX+accessToken).GET().build();
 	}
 
 	private static HttpRequest buildClientPostRequest(String param, String body, String accessToken) throws Exception {
@@ -41,7 +42,7 @@ public class ApiClient {
 		return HttpRequest.newBuilder().uri(URI.create(requestUri))
 				.header(CONTENT_TYPE, APPLICATION_JSON_VALUE)
 				.header(ACCEPT, APPLICATION_JSON_VALUE)
-				.header(AUTHORIZATION, accessToken)
+				.header(AUTHORIZATION, BEARER_PRFX+accessToken)
 				.POST(body != null ? BodyPublishers.ofString(body) : BodyPublishers.noBody()).build();
 	}
 
@@ -143,7 +144,7 @@ public class ApiClient {
 		return HttpRequest.newBuilder().uri(URI.create(requestUri))
 				.header(CONTENT_TYPE, APPLICATION_JSON_VALUE)
 				.header(ACCEPT, APPLICATION_JSON_VALUE)
-				.header(AUTHORIZATION, accessToken).DELETE().build();
+				.header(AUTHORIZATION, BEARER_PRFX+accessToken).DELETE().build();
 	}
 
 	public static <T> T query(Class<T> classInput, String inputPath, String accessToken) throws Exception {
